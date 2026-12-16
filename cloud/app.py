@@ -1,5 +1,6 @@
 """Opt-in research inference; no persistent request storage."""
-import os, json, time, base64, io
+import os, json, time
+from pathlib import Path
 import numpy as np
 import pandas as pd
 import joblib
@@ -8,9 +9,10 @@ from rhythm import features
 
 app = FastAPI()
 ORIGIN = os.getenv("INTERVAL_ORIGIN", "https://veraghazaryan.github.io")
-MODEL = os.getenv("INTERVAL_MODEL_B64")
-bundle = joblib.load(io.BytesIO(base64.b64decode(MODEL, validate=True))) if MODEL else None
+MODEL_PATH = Path(os.getenv("INTERVAL_MODEL_PATH", str(Path(__file__).with_name("model.joblib"))))
+bundle = joblib.load(MODEL_PATH) if MODEL_PATH.is_file() else None
 
+@app.get("/")
 @app.get("/health")
 def health():
     return {"ready": bundle is not None, "mode": "closed-set research"}
