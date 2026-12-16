@@ -1,0 +1,3 @@
+# Interval cloud inference
+
+Use a Python 3.12 web service rooted at cloud/. Build: `pip install -r requirements.txt`. Start: `uvicorn app:app --host 0.0.0.0 --port $PORT --ws-max-size 80000`. Set INTERVAL_MODEL_B64 privately from the approved training export; do not commit model, data or credentials. `/health` reports readiness. `/ws` accepts timing pairs from the GitHub Pages origin. The public page measures typing locally until the visitor explicitly connects a service. Model scores are not identity verification. Keep public inference restricted to consented research use; origin checking is not authentication. Use access controls before exposing identifiable participant results. The deployment has not been activated or integration-tested.
