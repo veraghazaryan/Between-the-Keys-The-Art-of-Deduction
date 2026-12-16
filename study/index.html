@@ -1,0 +1,49 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Interval • Between the Keys</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1140px;padding:0 5%;background:#f6f5ee;color:#162e30;font:17px/1.55 system-ui}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}header{padding:25px 0;border-bottom:1px solid #bdcbc5}a{color:inherit;text-underline-offset:5px}nav a{text-decoration:none;font-size:15px}strong{font-size:21px;letter-spacing:2px}em{color:#087569}h1,h2{font:normal clamp(48px,7vw,88px)/1 Georgia;margin:20px 0;letter-spacing:-.045em}h2{font-size:45px}p{max-width:720px}small,.tag,button{font:600 12px/1.6 monospace;letter-spacing:1px;text-transform:uppercase}.tag{color:#087569}section{padding:55px 0;border-bottom:1px solid #bdcbc5}.panels{display:grid;grid-template-columns:1.45fr 1fr;gap:18px;margin-top:34px}article,aside{background:white;padding:26px;border-radius:18px}aside{background:#103f40;color:#f9fbef}textarea{width:100%;border:0;resize:vertical;background:#f6f5ee;padding:16px;font:18px/1.5 Georgia;margin:20px 0 5px;border-radius:8px}button{background:#d8f195;padding:8px 16px;border:0;border-radius:30px;cursor:pointer}#trace{display:flex;height:55px;align-items:center;gap:3px;overflow:hidden}i{display:block;background:#159986;width:6px;border-radius:8px}aside small{color:#d8f195}meter{display:block;width:100%;height:16px;margin-bottom:12px;accent-color:#d8f195}img{width:100%;border-radius:12px;margin:10px 0}details{padding:18px 0}summary{cursor:pointer;font-weight:bold}b.stat{font:42px Georgia;display:block}footer{padding:35px 0}#rank{margin:18px 0}aside p{font-size:14px;color:#c3ded7}@media(max-width:750px){.panels{grid-template-columns:1fr}section{padding:34px 0}}
+</style>
+<header><strong>▥ INTERVAL</strong><nav><a href="#lab">Try it</a><a href="#method">Method</a><a href="#results">Results</a><a href="#collection">Collection ↗</a></nav></header>
+<section id=lab><div class=tag>01 / Live experiment</div><h1>Between the <em>Keys</em></h1>
+<p>Can a computer recognise your typing rhythm? Write a few sentences about your favourite place. Use a physical keyboard and leave out personal details.</p>
+<div class=panels><article><div class=row><small id=count>0 / 40 presses</small><button id=reset>Start over ↻</button></div>
+<textarea id=typing rows=5 aria-label="Typing experiment" autocomplete=off spellcheck=false placeholder="Start typing here…"></textarea><div id=trace></div><small>Each stroke shows how long you held a key</small></article>
+<aside><small>Top three · live model scores</small><div id=rank aria-live=polite>Waiting for 40 completed presses.</div><p>Updates every five presses. Scores show how the model ranks known accounts. Even a new visitor gets a match. These scores cannot verify identity.</p></aside></div>
+<p>Only timings from this box go to your local Python server. The demo saves no text or timing history to disk. Reset clears this sample.</p></section>
+<section id=method><div class=tag>02 / From a key press to a guess</div><h2>What does rhythm mean?</h2>
+<p>Hold A for 90 ms and press B at 150 ms. The gap between presses is 150 ms. The time from releasing A to pressing B is 60 ms. If the keys overlap, that last number becomes negative.</p>
+<p id=sample></p><p>We match presses to releases, skip repeated events and remove holds outside 5–1,000 ms. We measure 19 features in each group of 40 presses. The model sees timing alone.</p>
+<details><summary>Explore the first session</summary><img src=/explore.png alt="Distributions of holds, speed by task, overlap and correlations"><p>Typing instructions change speed. That’s why we check whether the model can recognise people on a task left out of training.</p></details>
+<details><summary>Compare the models</summary><p>We tried neighbours, logistic regression and random forests. Each round left out one task type. We chose the highest average of accuracy and macro F1 before opening session two for testing.</p><img src=/compare.png alt="Training and validation comparison"></details></section>
+<section id=results><div class=tag>03 / Return session</div><h2>Who came back?</h2><div id=stats class=row></div><p id=explain></p><div id=modes></div>
+<details><summary>See the wrong guesses</summary><img src=/errors.png alt="Rows show actual accounts and columns show predictions"><p>The diagonal shows correct matches. Dark cells elsewhere show repeated mistakes. A change of keyboard or pace may change the result.</p></details>
+<p>The test uses full tasks with separate windows. The live sample refreshes the last window between blocks. Early scores can change quickly.</p></section>
+<section id=collection><div class=tag>04 / Data collection</div><h2>The original experiment</h2><p>Participants completed practice, slow, normal, fast, fixed and free writing tasks in two sessions. The separate collection app accepts submissions and has its own consent form. The live demo above does not enrol you.</p><a href="https://veraghazaryan.github.io/Between-the-Keys-The-Art-of-Deduction/" target=_blank rel=noopener>Open the Interval collection site ↗</a></section>
+<footer>Vera Ghazaryan · UFAR · The Art of Deduction</footer>
+<script>
+const el=id=>document.getElementById(id), pct=x=>(100*x).toFixed(1)+'%',box=el('typing')
+fetch('/summary.json').then(r=>r.json()).then(s=>{
+ el('sample').textContent=s.trials+' unique trials. '+(s.trials===347?'The larger study includes a previously processed supplement. ':'')+s.people+' accounts had six usable tasks in both sessions, giving '+s.windows+' windows.'
+ el('stats').innerHTML=[[s.scores.accuracy,'First choice'],[s.scores.top3,'Top three'],[1/s.people,'Random first choice']].map(([x,y])=>'<div><b class=stat>'+pct(x)+'</b>'+y+'</div>').join('')
+ el('explain').textContent=s.winner+' scored '+s.correct+' correct first guesses in '+s.total+' tasks. Macro F1 was '+s.scores.macro_F1.toFixed(3)+'. Shuffling hold measurements reduced accuracy by '+pct(s.impact.hold)+' of the full scale.'
+ for(const [task,m] of Object.entries(s.modes))el('modes').innerHTML+='<div class=row>'+task+'<span>'+pct(m.hit)+'</span></div><meter max=1 value="'+m.hit+'"></meter>'
+}).catch(()=>el('rank').textContent='Run python server.py and open http://127.0.0.1:8765')
+let active=new Map(),pairs=[],version=0
+box.onpaste=box.ondrop=e=>e.preventDefault()
+box.onblur=()=>active.clear()
+box.onkeydown=e=>{if(e.isTrusted&&!e.repeat)active.set(e.code,e.timeStamp)}
+box.onkeyup=async e=>{
+ const start=active.get(e.code);active.delete(e.code)
+ const hold=e.timeStamp-start
+ if(!e.isTrusted||start===undefined||hold<5||hold>1000)return
+ pairs.push([start,e.timeStamp]);if(pairs.length>800)pairs.shift()
+ el('trace').innerHTML=pairs.slice(-48).map(([a,b])=>'<i style="height:'+Math.min(52,(b-a)/4)+'px"></i>').join('')
+ el('count').textContent=pairs.length+(pairs.length<40?' / 40':'')+' presses'
+ if(pairs.length<40||pairs.length%5)return
+ const id=++version
+ try{let r=await fetch('/guess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(pairs)})
+ const scores=await r.json()
+ if(id===version)el('rank').innerHTML=scores.map(([p,x])=>'<div class=row>'+p+'<span>'+pct(x)+'</span></div><meter max=1 value="'+x+'"></meter>').join('')
+ }catch{if(id===version)el('rank').textContent='Check the local server and try again.'}
+}
+el('reset').onclick=()=>{version++;pairs=[];active.clear();box.value='';el('rank').textContent='Waiting for 40 completed presses.';el('count').textContent='0 / 40 presses';el('trace').replaceChildren();box.focus()}
+</script></html>
