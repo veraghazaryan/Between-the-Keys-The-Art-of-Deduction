@@ -5,7 +5,7 @@
 **Vera Ghazaryan** · Author and developer  
 **French University in Armenia (UFAR)** · Informatics and Applied Mathematics  
 **Academic year:** 2026–2027  
-**Mentors:** Varazdat Avetisyan and Varuzhan Baghdasaryan
+**Mentors:** PhD Varazdat Avetisyan and PhD Varuzhan Baghdasaryan
 
 > Somewhere between pressing one key and releasing another, we leave traces of our identity.
 
